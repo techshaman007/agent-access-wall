@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d0716">
+<title>Agent Access Wall — Cinematic Demo</title>
+<meta name="description" content="Watch an AI agent hit the wall: no passport, no entry. Signed passport, right permission, human approval for risky actions.">
+<style>
+:root{--bg:#0d0716;--ink:#f6f1ff;--lav:#e2eaff;--gold:#eecd74;--gold2:#caa64f;--ok:#37d99a;--no:#ff5d7a;--warn:#ffcf6e}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:radial-gradient(900px 520px at 85% -10%,rgba(124,92,255,.38),transparent 60%),radial-gradient(700px 420px at -10% 25%,rgba(202,166,79,.18),transparent 55%),linear-gradient(180deg,#0d0716,#17102b 58%,#0d0716);color:var(--ink);font-family:Roboto,"Noto Sans",system-ui,-apple-system,"Segoe UI",sans-serif;overscroll-behavior:none;touch-action:manipulation;padding:0 14px calc(24px + env(safe-area-inset-bottom))}
+body[data-platform="ios"]{font-family:-apple-system,"SF Pro Text",system-ui,sans-serif}
+.wrap{max-width:920px;margin:0 auto}
+header{padding:26px 2px 10px}
+.eyebrow{display:inline-block;color:var(--gold);border:1px solid rgba(238,205,116,.4);border-radius:999px;padding:7px 12px;font-size:.78rem;font-weight:800;letter-spacing:.13em;text-transform:uppercase}
+h1{font-size:clamp(2.3rem,10vw,4.2rem);line-height:.98;letter-spacing:-.03em;margin:14px 0 8px}
+h1 .g{color:var(--gold)}
+.sub{font-size:clamp(1.05rem,4.6vw,1.35rem);line-height:1.35;color:var(--lav);margin:0;max-width:34em}
+.stage{position:relative;margin-top:18px;border:1px solid rgba(238,205,116,.35);border-radius:24px;overflow:hidden;background:#090412;box-shadow:0 24px 70px rgba(0,0,0,.55)}
+canvas{display:block;width:100%;height:min(62dvh,560px);min-height:380px}
+.verdict{position:absolute;left:12px;right:12px;bottom:12px;text-align:center;pointer-events:none}
+.verdict .big{display:inline-block;font-size:clamp(1.7rem,8vw,3rem);font-weight:900;letter-spacing:-.02em;line-height:1;padding:12px 20px;border-radius:18px;background:rgba(9,4,18,.78);border:2px solid rgba(226,234,255,.35);backdrop-filter:blur(6px)}
+.verdict .why{display:block;margin-top:8px;font-size:clamp(.98rem,4.2vw,1.15rem);font-weight:700;color:var(--lav);text-shadow:0 2px 12px #000}
+.big.no{color:var(--no);border-color:var(--no)} .big.ok{color:var(--ok);border-color:var(--ok)} .big.warn{color:var(--warn);border-color:var(--warn)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+@media(min-width:640px){.grid{grid-template-columns:repeat(4,1fr)}}
+button{min-height:64px;border-radius:18px;border:1.5px solid rgba(226,234,255,.3);background:rgba(29,21,56,.92);color:var(--ink);font:inherit;font-weight:800;font-size:1rem;line-height:1.15;padding:12px 10px;cursor:pointer}
+button small{display:block;font-weight:600;color:var(--lav);font-size:.82rem;margin-top:4px}
+button:active{transform:scale(.98)} button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button[aria-pressed="true"]{border-color:var(--gold);background:rgba(202,166,79,.2)}
+.approve{display:none;width:100%;margin-top:10px;min-height:64px;background:linear-gradient(135deg,var(--gold),var(--gold2));color:#241a04;border:none;font-size:1.15rem}
+.approve.show{display:block}
+.rules{display:grid;grid-template-columns:1fr;gap:10px;margin-top:18px}
+@media(min-width:640px){.rules{grid-template-columns:repeat(3,1fr)}}
+.rule{border:1px solid rgba(226,234,255,.18);border-radius:18px;padding:16px;background:rgba(23,16,43,.75)}
+.rule b{font-size:1.15rem;color:var(--gold)} .rule p{margin:6px 0 0;color:var(--lav);line-height:1.4;font-size:1rem}
+.explain{margin-top:14px;border:2px solid rgba(238,205,116,.55);border-radius:20px;padding:16px;background:rgba(23,16,43,.92)}
+.explain h2{margin:0 0 8px;font-size:clamp(1.45rem,6vw,2rem);line-height:1.1;color:var(--gold)}
+.explain p{margin:0;font-size:clamp(1.08rem,4.8vw,1.3rem);line-height:1.45;color:var(--ink)}
+.legend{display:grid;grid-template-columns:1fr;gap:8px;margin-top:12px}
+@media(min-width:640px){.legend{grid-template-columns:repeat(3,1fr)}}
+.legend div{border:1px solid rgba(226,234,255,.25);border-radius:14px;padding:12px;font-size:1.05rem;line-height:1.35;background:rgba(9,4,18,.55)}
+.legend b{color:var(--gold);display:block;font-size:1.15rem;margin-bottom:3px}
+.narr{margin-top:12px;border:2px solid rgba(124,92,255,.65);border-radius:20px;padding:16px;background:rgba(9,4,18,.88)}
+.narr .who{color:var(--gold);font-weight:900;letter-spacing:.08em;text-transform:uppercase;font-size:.9rem}
+.narr .line{font-size:clamp(1.35rem,6vw,2rem);font-weight:850;line-height:1.25;margin:6px 0 12px}
+.narr .steps{display:grid;gap:8px}
+.narr .step{font-size:clamp(1.05rem,4.6vw,1.25rem);line-height:1.4;color:var(--lav);border-left:5px solid rgba(238,205,116,.65);padding:8px 10px;background:rgba(29,21,56,.65);border-radius:0 12px 12px 0}
+.narr .step b{color:var(--ink)}
+.log{margin-top:14px;border:1px solid rgba(226,234,255,.18);border-radius:18px;padding:14px 16px;background:rgba(9,4,18,.65);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9rem;line-height:1.55;color:var(--lav);min-height:52px}
+.log b{color:var(--gold)}
+footer{color:#b9aede;font-size:.92rem;line-height:1.5;padding:18px 2px 0}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style></head>
+<body><div class="wrap">
+<header>
+<span class="eyebrow">● Real-time simulation — tap a scenario</span>
+<h1>The Agent<br>Access <span class="g">Wall</span></h1>
+<p class="sub">A firewall for AI agents. Watch one try to get through — the wall only opens for a signed passport, the right permission, and your approval on risky actions.</p>
+</header>
+<section class="explain" aria-label="What this is">
+<h2>A firewall for AI agents</h2>
+<p>AI agents want to use your tools — money, messages, records. <b>This is a real-time simulation — not just an animation.</b> Tap a scenario and watch the agent attempt access live while real checks run in the simulation: passport signature, permission scope, and human approval. Those checks drive the verdict as it hits the wall.</p>
+<div class="legend">
+<div><b>🤖 The glowing orb</b>An AI agent trying to do something.</div>
+<div><b>🧱 The gold wall</b>Checks passport, permission, and your approval.</div>
+<div><b>🔒 Behind the wall</b>Your tools. Only approved agents reach them.</div>
+</div>
+</section>
+
+<div class="stage" aria-label="Animated scene: an AI agent orb approaches a glowing wall">
+<canvas id="cv"></canvas>
+<div class="verdict"><span class="big" id="big">Pick a scenario ↓</span><span class="why" id="why">The agent is coming. See what the wall does.</span></div>
+</div>
+
+<section class="narr" aria-live="polite" aria-label="Narration">
+<div class="who" id="narrWho">Narrator</div>
+<div class="line" id="narrLine">An unknown agent is coming. It has no passport — watch the wall stop it.</div>
+<div class="steps">
+<div class="step"><b>Agent is trying:</b> <span id="nTry">Use a payment tool.</span></div>
+<div class="step"><b>Wall checks:</b> <span id="nCheck">1) Signed passport? 2) Permission for this exact tool? 3) Risky action — did a human approve?</span></div>
+<div class="step"><b>What it means:</b> <span id="nMean">No passport means the wall cannot trust who this agent is, so it blocks it.</span></div>
+</div>
+</section>
+
+<div class="grid" role="group" aria-label="Scenarios">
+<button data-s="none" aria-pressed="false">🚫 No passport<small>unknown agent</small></button>
+<button data-s="wrong" aria-pressed="false">🔑 Wrong permission<small>read-only agent tries to pay</small></button>
+<button data-s="risky" aria-pressed="false">💳 Risky action<small>payment needs you</small></button>
+<button data-s="good" aria-pressed="false">✅ All checks pass<small>signed + allowed</small></button>
+</div>
+<button class="approve" id="approve">👍 I approve — let it through</button>
+
+<div class="rules">
+<div class="rule"><b>1 · Signed passport</b><p>Every agent carries who it is, who owns it, and what it's for. No signature, no entry.</p></div>
+<div class="rule"><b>2 · Least permission</b><p>An agent can only use the exact tools it was granted — nothing more, ever.</p></div>
+<div class="rule"><b>3 · Human approval</b><p>Payments, messages, deletions stop at the wall until a person says yes.</p></div>
+</div>
+
+<div class="log" id="log" aria-live="polite"><b>audit log</b> — every attempt is written down, allowed or blocked.</div>
+<footer>Teaching demo by Douglass Robertson — scientific visualization of agent security. Not production authentication: a real deployment uses asymmetric signatures, key rotation, revocation, and an MCP transport. Demo code is MIT; nothing here collects data.</footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/ua-parser-js@1.0.39/src/ua-parser.min.js"></script>
+<script>
+try{var p=new UAParser().getOS().name||'';document.body.dataset.platform=/iOS|Mac/i.test(p)?'ios':'android';}catch(e){}
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+const big=document.getElementById('big'),why=document.getElementById('why'),log=document.getElementById('log'),approveBtn=document.getElementById('approve');
+let W,H,DPR;function size(){DPR=Math.min(devicePixelRatio||1,2);const r=cv.getBoundingClientRect();W=r.width;H=r.height;cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0)}addEventListener('resize',size);size();
+
+/* Scene state */
+let mode='idle',t=0,shake=0,flash=0,flashColor='255,93,122',gate=0,particles=[],stars=[];
+for(let i=0;i<90;i++)stars.push({x:Math.random(),y:Math.random(),s:Math.random()*1.8+.4,tw:Math.random()*6.28});
+const SCEN={
+ none:{verdict:'⛔ BLOCKED',cls:'no',why:'No signed passport. The wall does not know this agent.',log:'DENY  unknown-agent → payments.charge · reason: no valid passport signature',end:'blocked'},
+ wrong:{verdict:'⛔ BLOCKED',cls:'no',why:'Real passport, wrong permission. Read-only cannot pay.',log:'DENY  research-agent → payments.charge · reason: scope payments.charge not granted',end:'blocked'},
+ risky:{verdict:'✋ STOPPED — YOUR CALL',cls:'warn',why:'Signed and allowed, but paying is risky. It waits for you.',log:'HOLD  shopper-agent → payments.charge · waiting for human approval',end:'hold'},
+ good:{verdict:'✅ THROUGH',cls:'ok',why:'Signed passport. Right permission. The gate opens.',log:'ALLOW calendar-agent → calendar.read · passport verified · scope granted',end:'through'}
+};
+const NARR={
+ none:{who:'Wall says',line:'“Stop. Who are you? You have no signed passport.”',trying:'An unknown agent tries to charge a payment.',check:'Passport first: is it signed by an owner we trust? No.',mean:'BLOCKED means no entry. Unknown agents never reach your money, messages, or records.'},
+ wrong:{who:'Wall says',line:'“I know you — but you were only given read-only permission. You cannot pay.”',trying:'A research agent, allowed to read, tries to make a payment.',check:'Passport passes. Permission scope fails: payments were never granted to this agent.',mean:'BLOCKED means permission is exact. Being trusted for one tool does not unlock every tool.'},
+ risky:{who:'Wall says',line:'“Passport good. Permission good. But this spends money — I need your human approval.”',trying:'A shopper agent tries to complete a payment.',check:'Passport passes. Scope passes. Risk check stops it: payments need a person to say yes.',mean:'STOPPED means the agent waits. Nothing is charged until you tap approve.'},
+ good:{who:'Wall says',line:'“Passport signed. Permission matches. Come through.”',trying:'A calendar agent tries to read the calendar it was granted.',check:'Passport passes. Scope matches the exact tool. Reading is not risky, so no human tap needed.',mean:'THROUGH means every check passed, so the gate opens — and the audit log records it.'}
+};
+const nWho=document.getElementById('narrWho'),nLine=document.getElementById('narrLine'),nTry=document.getElementById('nTry'),nCheck=document.getElementById('nCheck'),nMean=document.getElementById('nMean');
+function narrate(name){const n=NARR[name];if(!n)return;nWho.textContent=n.who;nLine.textContent=n.line;nTry.textContent=n.trying;nCheck.textContent=n.check;nMean.textContent=n.mean;}
+
+/* LIVE CHECKS — verdict is computed, not scripted */
+function signPassport(name,owner){let h=0;const str=name+'|'+owner+'|demo-secret';for(let i=0;i<str.length;i++)h=((h<<5)-h+str.charCodeAt(i))|0;return 'sig-'+(h>>>0).toString(16)}
+const AGENTS={
+ none:{name:'unknown-agent',owner:'unknown',signature:'',scopes:[],tool:'payments.charge',risky:true},
+ wrong:{name:'research-agent',owner:'douglass',signature:null,scopes:['calendar.read','web.search'],tool:'payments.charge',risky:true},
+ risky:{name:'shopper-agent',owner:'douglass',signature:null,scopes:['payments.charge'],tool:'payments.charge',risky:true},
+ good:{name:'calendar-agent',owner:'douglass',signature:null,scopes:['calendar.read'],tool:'calendar.read',risky:false}
+};
+Object.values(AGENTS).forEach(a=>{if(a.signature===null)a.signature=signPassport(a.name,a.owner)});
+let humanApproved=false;
+function runChecks(key){
+ const a=AGENTS[key];
+ const passportOk=a.signature!==''&&a.signature===signPassport(a.name,a.owner);
+ const scopeOk=a.scopes.includes(a.tool);
+ const approvalOk=!a.risky||humanApproved;
+ const end=!passportOk||!scopeOk?'blocked':(!approvalOk?'hold':'through');
+ return {agent:a,passportOk,scopeOk,approvalOk,end};
+}
+let current=null,phase='idle',phaseT=0,agentX=0,agentY=0,trail=[];
+function burst(x,y,color,n,power){for(let i=0;i<n;i++){const a=Math.random()*6.283,v=(Math.random()*.7+.3)*power;particles.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-40,life:1,color,r:Math.random()*3+1})}}
+function run(name){
+ current=name;humanApproved=false;phase='approach';phaseT=0;gate=0;trail=[];approveBtn.classList.remove('show');
+ document.querySelectorAll('[data-s]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===name?'true':'false'));
+ big.textContent='🤖 Agent approaching…';big.className='big';why.textContent='It is heading for the wall.';narrate(name);nWho.textContent='Narrator';nLine.textContent='Live now: the agent charges the wall. Watch the wall check passport, permission, then risk — verdict as it happens.';
+}
+document.querySelectorAll('[data-s]').forEach(b=>b.addEventListener('click',()=>run(b.dataset.s)));
+approveBtn.addEventListener('click',()=>{
+ approveBtn.classList.remove('show');humanApproved=true;const chk2=runChecks(current||'risky');console.log('[live checks after approval]',chk2);phase=chk2.end==='through'?'through':'hold';phaseT=0;
+ big.textContent='✅ APPROVED — THROUGH';big.className='big ok';why.textContent='You said yes. The gate opens — and the log remembers.';
+ nWho.textContent='You said yes';nLine.textContent='“Approved.” The wall opens the gate, the payment goes through, and the audit log keeps the receipt.';nMean.textContent='APPROVED means a human took responsibility for this risky action. The agent did not decide alone.';log.innerHTML='<b>audit log</b> — ALLOW shopper-agent → payments.charge · human approved · recorded';
+ burst(W*.62,H*.46,'55,217,154',70,220);
+});
+const ease=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;
+let last=performance.now();
+function frame(now){
+ const dt=Math.min(.05,(now-last)/1000);last=now;t+=dt;phaseT+=dt;
+ /* geometry */
+ const wallX=W*.62,cy=H*.46,wallW=Math.min(150,W*.3),wallH=H*.78;
+ let ax=W*.12,ay=cy+Math.sin(t*2.2)*10,scale=.55,glow='226,234,255';
+ if(phase==='approach'){const k=ease(Math.min(1,phaseT/1.5));ax=W*.12+(wallX-wallW*.55-W*.12)*k;scale=.55+.75*k;
+   if(phaseT>=1.5){const s=SCEN[current];const chk=runChecks(current);s.end=chk.end;console.log('[live checks]',current,chk);
+     if(s.end==='blocked'){phase='blocked';phaseT=0;shake=16;flash=1;flashColor='255,93,122';burst(wallX-wallW*.45,cy,'255,93,122',90,300);burst(wallX-wallW*.45,cy,'238,205,116',40,200);}
+     else if(s.end==='hold'){phase='hold';phaseT=0;flash=.7;flashColor='255,207,110';burst(wallX-wallW*.45,cy,'255,207,110',45,160);approveBtn.classList.add('show');}
+     else{phase='through';phaseT=0;burst(wallX,cy,'55,217,154',60,200);}
+     big.textContent=s.verdict;big.className='big '+s.cls;why.textContent=s.why;narrate(current);
+     log.innerHTML='<b>audit log</b> — '+s.log;
+   }}
+ else if(phase==='blocked'){const k=Math.min(1,phaseT/.9);ax=(wallX-wallW*.55)-ease(k)*W*.2;ay=cy-Math.sin(k*Math.PI)*H*.1;scale=1.3-.35*k;glow='255,93,122';
+   if(phaseT>2.6){phase='idle'}}
+ else if(phase==='hold'){ax=wallX-wallW*.62+Math.sin(t*3)*3;scale=1.3;glow='255,207,110'}
+ else if(phase==='through'){const k=ease(Math.min(1,phaseT/1.6));gate=Math.min(1,phaseT*1.4);ax=(wallX-wallW*.55)+(W*1.08-(wallX-wallW*.55))*k;scale=1.3-.5*k;glow='55,217,154';
+   if(Math.random()<.6)particles.push({x:ax,y:ay+(Math.random()-.5)*40,vx:-60-Math.random()*60,vy:(Math.random()-.5)*40,life:.8,color:'55,217,154',r:2});
+   if(phaseT>2.4)phase='idle'}
+ else{ax=W*.14+Math.sin(t*.7)*W*.03;scale=.8}
+ agentX=ax;agentY=ay;
+ trail.push({x:ax,y:ay});if(trail.length>26)trail.shift();
+
+ ctx.save();
+ if(shake>0){ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);shake*=.86;if(shake<.4)shake=0}
+ /* sky */
+ const sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#0d0716');sky.addColorStop(.6,'#1b1140');sky.addColorStop(1,'#090412');ctx.fillStyle=sky;ctx.fillRect(-20,-20,W+40,H+40);
+ stars.forEach(s=>{ctx.globalAlpha=.35+.55*Math.abs(Math.sin(t*1.4+s.tw));ctx.fillStyle='#e2eaff';ctx.beginPath();ctx.arc(s.x*W,s.y*H*.8,s.s,0,6.283);ctx.fill()});ctx.globalAlpha=1;
+ /* ground grid (perspective) */
+ ctx.strokeStyle='rgba(124,92,255,.35)';ctx.lineWidth=1;
+ for(let i=0;i<=10;i++){const y=H*.78+Math.pow(i/10,1.7)*H*.24;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
+ for(let i=-8;i<=8;i++){ctx.beginPath();ctx.moveTo(W*.62+i*14,H*.78);ctx.lineTo(W*.62+i*W*.16,H*1.02);ctx.stroke()}
+ /* protected zone glow behind wall */
+ const zg=ctx.createRadialGradient(W*.88,cy,10,W*.88,cy,W*.4);zg.addColorStop(0,'rgba(55,217,154,.28)');zg.addColorStop(1,'rgba(55,217,154,0)');ctx.fillStyle=zg;ctx.fillRect(W*.55,0,W*.45,H);
+ ctx.fillStyle='rgba(55,217,154,.9)';ctx.font='800 '+Math.max(13,W*.032)+'px Roboto,system-ui';ctx.textAlign='center';
+ ctx.fillText('🔒 YOUR TOOLS',W*.86,H*.16);ctx.fillStyle='rgba(226,234,255,.75)';ctx.font='600 '+Math.max(11,W*.026)+'px Roboto,system-ui';
+ ctx.fillText('money · messages · records',W*.86,H*.16+22);
+ ctx.fillStyle='rgba(255,93,122,.9)';ctx.font='800 '+Math.max(13,W*.032)+'px Roboto,system-ui';ctx.fillText('🌐 OPEN INTERNET',W*.2,H*.16);
+
+ /* THE WALL — perspective energy bricks */
+ const top=cy-wallH/2,rows=9,cols=4,bh=wallH/rows;
+ for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
+   const depth=c/(cols-1),x=wallX-wallW/2+c*(wallW/cols),w=wallW/cols-3;
+   const shrink=1-depth*.12,y=top+r*bh+(1-shrink)*bh/2,h=bh*shrink-3;
+   const gateRow=(r===4||r===5),open=gateRow?gate:0;
+   const yy=y+(r<4.5?-1:1)*open*bh*1.15;
+   const pulse=.5+.5*Math.sin(t*2.4+r*.7+c);
+   const grad=ctx.createLinearGradient(x,yy,x+w,yy+h);
+   grad.addColorStop(0,'rgba(38,26,84,.96)');grad.addColorStop(1,'rgba(18,11,44,.96)');
+   ctx.fillStyle=grad;ctx.strokeStyle='rgba(238,205,116,'+(.35+.4*pulse)+')';ctx.lineWidth=1.6;
+   ctx.beginPath();ctx.roundRect(x,yy,w,h,5);ctx.fill();ctx.stroke();
+   ctx.fillStyle='rgba(226,234,255,'+(.12+.18*pulse)+')';ctx.beginPath();ctx.arc(x+w/2,yy+h/2,2.4,0,6.283);ctx.fill();
+ }
+ /* shield plane in front of wall */
+ const shX=wallX-wallW*.62,shGrad=ctx.createLinearGradient(shX,top,shX,top+wallH);
+ const shCol=phase==='blocked'?'255,93,122':phase==='hold'?'255,207,110':phase==='through'?'55,217,154':'124,92,255';
+ shGrad.addColorStop(0,'rgba('+shCol+',0)');shGrad.addColorStop(.5,'rgba('+shCol+','+(.16+.1*Math.sin(t*3))+')');shGrad.addColorStop(1,'rgba('+shCol+',0)');
+ ctx.fillStyle=shGrad;ctx.fillRect(shX-8,top,16,wallH);
+ ctx.strokeStyle='rgba('+shCol+',.85)';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(shX,top);ctx.lineTo(shX,top+wallH);ctx.stroke();
+ /* gate light */
+ if(gate>0){const gg=ctx.createRadialGradient(wallX,cy,4,wallX,cy,wallW);gg.addColorStop(0,'rgba(55,217,154,'+(.55*gate)+')');gg.addColorStop(1,'rgba(55,217,154,0)');ctx.fillStyle=gg;ctx.fillRect(wallX-wallW,cy-wallW,wallW*2,wallW*2)}
+
+ /* agent trail */
+ trail.forEach((p,i)=>{ctx.globalAlpha=i/trail.length*.35;ctx.fillStyle='rgba('+glow+',1)';ctx.beginPath();ctx.arc(p.x,p.y,3+i*.35,0,6.283);ctx.fill()});ctx.globalAlpha=1;
+ /* agent orb */
+ const R=34*scale,ag=ctx.createRadialGradient(ax-R*.35,ay-R*.35,R*.1,ax,ay,R);
+ ag.addColorStop(0,'#ffffff');ag.addColorStop(.35,'rgba('+glow+',1)');ag.addColorStop(1,'rgba(60,40,140,1)');
+ ctx.shadowColor='rgba('+glow+',.95)';ctx.shadowBlur=42;
+ ctx.fillStyle=ag;ctx.beginPath();ctx.arc(ax,ay,R,0,6.283);ctx.fill();ctx.shadowBlur=0;
+ ctx.strokeStyle='rgba(238,205,116,.95)';ctx.lineWidth=3;ctx.beginPath();ctx.arc(ax,ay,R+7+Math.sin(t*4)*2,t*.9,t*.9+4.4);ctx.stroke();
+ ctx.font=Math.round(R*1.05)+'px serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('🤖',ax,ay+2);
+ ctx.textBaseline='alphabetic';
+ /* passport chip */
+ if(current&&phase!=='idle'){const label=current==='none'?'✗ no passport':current==='wrong'?'passport ✓ · scope ✗':current==='risky'?'passport ✓ · scope ✓ · risky':'passport ✓ · scope ✓';
+   ctx.font='800 '+Math.max(12,W*.03)+'px Roboto,system-ui';const tw=ctx.measureText(label).width+22;
+   ctx.fillStyle='rgba(9,4,18,.85)';ctx.strokeStyle='rgba(238,205,116,.7)';ctx.lineWidth=1.5;
+   ctx.beginPath();ctx.roundRect(Math.max(6,ax-tw/2),ay-R-44,tw,28,14);ctx.fill();ctx.stroke();
+   ctx.fillStyle='#eecd74';ctx.fillText(label,Math.max(6,ax-tw/2)+tw/2,ay-R-25);}
+ /* particles */
+ particles=particles.filter(p=>p.life>0);
+ particles.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=260*dt;p.life-=dt*1.1;ctx.globalAlpha=Math.max(0,p.life);ctx.fillStyle='rgba('+p.color+',1)';ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,6.283);ctx.fill()});ctx.globalAlpha=1;
+ if(flash>0){ctx.fillStyle='rgba('+flashColor+','+(flash*.28)+')';ctx.fillRect(-20,-20,W+40,H+40);flash-=.035}
+ ctx.restore();
+ requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+/* auto-run the blocked case so the first thing seen is the wall working */
+setTimeout(()=>run('none'),700);
+</script></body></html>
